@@ -10,6 +10,7 @@ const CONFIG_FILE = path.join(DIR, "config.json");
 const ITEMS_FILE = path.join(DIR, "items.json");
 // On a host like Railway, point DATA_DIR at a mounted volume so state survives redeploys.
 const DATA_DIR = process.env.DATA_DIR || DIR;
+fs.mkdirSync(DATA_DIR, { recursive: true }); // e.g. /data when no volume is attached
 const SEEN_FILE = path.join(DATA_DIR, "seen.json");
 const API = "https://api.demand.gg/api/g/apl/auction/feed";
 const SITE = "https://www.demand.gg/apl/auction";

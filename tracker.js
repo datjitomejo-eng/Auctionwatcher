@@ -8,7 +8,9 @@ const {
   Client, GatewayIntentBits, Events, MessageFlags, SlashCommandBuilder,
 } = require("discord.js");
 
-const TRACKS_FILE = path.join(process.env.DATA_DIR || __dirname, "tracks.json");
+const DATA_DIR = process.env.DATA_DIR || __dirname;
+fs.mkdirSync(DATA_DIR, { recursive: true }); // e.g. /data when no volume is attached
+const TRACKS_FILE = path.join(DATA_DIR, "tracks.json");
 const SEARCH_API = "https://api.demand.gg/api/g/apl/search";
 const EPHEMERAL = { flags: MessageFlags.Ephemeral };
 
@@ -89,6 +91,7 @@ module.exports = async function startTracker(cfg, deps) {
     }
   });
 
+  let lastSearchError = 0;
   async function autocomplete(i) {
     const focused = i.options.getFocused().trim();
     if (i.commandName === "untrack") {
@@ -100,16 +103,22 @@ module.exports = async function startTracker(cfg, deps) {
       return i.respond(choices);
     }
     if (focused.length < 2) return i.respond([]);
+    // Always offer what was typed, so /track still works if the site search fails.
+    const typed = { name: `${focused} (any item with this in its name)`, value: `n:${focused}` };
     let results = [];
     try {
       const res = await fetch(`${SEARCH_API}?q=${encodeURIComponent(focused)}`, {
         headers: { "User-Agent": "Mozilla/5.0 (auction-watcher)" },
-        signal: AbortSignal.timeout(2000),
+        signal: AbortSignal.timeout(2500), // Discord allows 3 seconds
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const j = await res.json();
       results = (j.groups || []).filter((g) => g.type === "items").flatMap((g) => g.results || []);
-    } catch {
-      return i.respond([]);
+    } catch (e) {
+      if (Date.now() - lastSearchError > 60000) {
+        lastSearchError = Date.now();
+        console.error(`Item search failed (${e.message}); suggesting the typed name instead.`);
+      }
     }
     const choices = [];
     for (const r of results) {
@@ -121,7 +130,9 @@ module.exports = async function startTracker(cfg, deps) {
         choices.push({ name: r.name, value: `s:${r.slug}:${r.name}` });
       }
     }
-    return i.respond(choices.slice(0, 25).map((c) => ({ name: c.name.slice(0, 100), value: c.value.slice(0, 100) })));
+    const list = choices.slice(0, 24);
+    if (!list.some((c) => c.value === typed.value)) list.push(typed);
+    return i.respond(list.map((c) => ({ name: c.name.slice(0, 100), value: c.value.slice(0, 100) })));
   }
 
   async function track(i) {
@@ -220,6 +231,8 @@ module.exports = async function startTracker(cfg, deps) {
       return Object.entries(tracks).flatMap(([userId, list]) => list.map((t) => ({ ...t, userId })));
     },
     async dm(userId, lot, watch) {
+      // Skip if they untracked it while this check was running.
+      if (!(tracks[userId] || []).some((x) => x.id === watch.id)) return;
       try {
         const user = await client.users.fetch(userId);
         const msg = buildMessage(lot, {});
