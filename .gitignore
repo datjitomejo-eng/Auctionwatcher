@@ -3,5 +3,6 @@ config.json
 # runtime state
 seen.json
 tracks.json
+boss.json
 node_modules/
 *.zip

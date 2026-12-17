@@ -1,4 +1,5 @@
-// Discord side: /track, /untrack and /mylist, and DMs to whoever tracks an item.
+// Discord side: /track, /untrack and /mylist, DMs to whoever tracks an item,
+// and world boss alerts (boss.js).
 // Each person's list is saved in tracks.json.
 
 const fs = require("fs");
@@ -7,6 +8,7 @@ const crypto = require("crypto");
 const {
   Client, GatewayIntentBits, Events, MessageFlags, SlashCommandBuilder,
 } = require("discord.js");
+const boss = require("./boss.js");
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 fs.mkdirSync(DATA_DIR, { recursive: true }); // e.g. /data when no volume is attached
@@ -54,7 +56,7 @@ const commands = [
   new SlashCommandBuilder()
     .setName("mylist")
     .setDescription("Show the items you're tracking"),
-].map((c) => c.toJSON());
+].map((c) => c.toJSON()).concat(boss.commands);
 
 module.exports = async function startTracker(cfg, deps) {
   const { searchLots, matches, buildMessage, seen } = deps;
@@ -65,6 +67,7 @@ module.exports = async function startTracker(cfg, deps) {
   const dmFailed = new Set();
 
   const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+  const bossAlerts = boss.createBoss(cfg, { client });
 
   async function setupGuild(guild) {
     if (allowed.length && !allowed.includes(guild.id)) {
@@ -84,6 +87,7 @@ module.exports = async function startTracker(cfg, deps) {
       if (i.commandName === "track") return await track(i);
       if (i.commandName === "untrack") return await untrack(i);
       if (i.commandName === "mylist") return await mylist(i);
+      if (i.commandName.startsWith("boss")) return await bossAlerts.handle(i);
     } catch (e) {
       console.error(`Command error: ${e.message}`);
       const msg = { content: "Something went wrong, try again in a moment.", ...EPHEMERAL };
@@ -224,6 +228,7 @@ module.exports = async function startTracker(cfg, deps) {
   await ready;
   for (const guild of client.guilds.cache.values()) await setupGuild(guild);
   console.log(`Discord bot online as ${client.user.tag} in ${client.guilds.cache.size} server(s).`);
+  bossAlerts.start();
 
   return {
     // Every person's tracks, as watches for the checking loop.

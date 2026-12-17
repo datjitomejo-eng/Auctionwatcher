@@ -56,3 +56,16 @@ variables instead (they override config.json if both exist):
 | `DATA_DIR` | Folder for seen.json and tracks.json; point it at a volume (e.g. `/data`) so /track lists survive redeploys |
 
 The channel item list lives in items.json (used when config.json has no items).
+
+## World boss alerts
+
+The bot DMs everyone who opted in when the world boss spawns (every 6 hours; the
+boss stays up for 1 hour). Change the timing with `bossIntervalHours` and
+`bossWindowMinutes` in config.json.
+
+- `/bossalerts on` / `/bossalerts off`: get or stop the spawn DM
+- `/bossnext`: when the next boss spawns (shown in your own time zone)
+- `/bosssync next_in:5:18:44`: set the timer from the in-game "next in"
+  countdown (server managers only). Use it if spawns ever drift.
+
+The timer and the opted-in list are saved in boss.json.

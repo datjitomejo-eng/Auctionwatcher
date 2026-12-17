@@ -10,7 +10,15 @@
   "pingExistingOnStart": false,
   "items": [
     "Mantis Blades Skin",
-    { "name": "Frostfire Bow", "minGrade": "S" },
-    { "name": "Mythic Token", "maxPrice": 500000 }
-  ]
+    {
+      "name": "Frostfire Bow",
+      "minGrade": "S"
+    },
+    {
+      "name": "Mythic Token",
+      "maxPrice": 500000
+    }
+  ],
+  "bossIntervalHours": 6,
+  "bossWindowMinutes": 60
 }
