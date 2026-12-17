@@ -195,7 +195,21 @@ module.exports = async function startTracker(cfg, deps) {
   }
 
   const ready = new Promise((resolve) => client.once(Events.ClientReady, resolve));
-  await client.login(cfg.botToken);
+  try {
+    await client.login(cfg.botToken);
+  } catch (e) {
+    if (e.code === "TokenInvalid") {
+      console.error(
+        "Discord rejected the bot token. Copy a fresh one from the Developer Portal (Bot > Reset Token)\n" +
+          "and paste it as BOT_TOKEN / botToken with nothing else: no quotes, no spaces, no comma."
+      );
+      await client.destroy().catch(() => {});
+      process.exitCode = 1;
+      setTimeout(() => process.exit(1), 500);
+      return new Promise(() => {});
+    }
+    throw e;
+  }
   await ready;
   for (const guild of client.guilds.cache.values()) await setupGuild(guild);
   console.log(`Discord bot online as ${client.user.tag} in ${client.guilds.cache.size} server(s).`);

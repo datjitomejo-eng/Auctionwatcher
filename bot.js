@@ -15,11 +15,16 @@ const API = "https://api.demand.gg/api/g/apl/auction/feed";
 const SITE = "https://www.demand.gg/apl/auction";
 
 // Settings from environment variables (for hosts like Railway). They override config.json.
+// Strip things that often get pasted along with a value: quotes, a trailing comma, "Bot ".
+function clean(v) {
+  return v.trim().replace(/,$/, "").trim().replace(/^["']|["']$/g, "").trim();
+}
+
 function envConfig() {
-  const e = process.env;
+  const e = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, k === "ITEMS" ? v : clean(v)]));
   const out = {};
   if (e.WEBHOOK_URL) out.webhookUrl = e.WEBHOOK_URL.trim();
-  if (e.BOT_TOKEN) out.botToken = e.BOT_TOKEN.trim();
+  if (e.BOT_TOKEN) out.botToken = e.BOT_TOKEN.replace(/^Bot\s+/i, "");
   if (e.ALLOWED_GUILD_IDS) out.allowedGuildIds = e.ALLOWED_GUILD_IDS.split(",").map((x) => x.trim()).filter(Boolean);
   if (e.PING_USER_ID !== undefined) out.pingUserId = e.PING_USER_ID.trim();
   if (e.PING_ROLE_ID !== undefined) out.pingRoleId = e.PING_ROLE_ID.trim();
