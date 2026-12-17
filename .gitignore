@@ -1,0 +1,7 @@
+# secrets (webhook URL, bot token)
+config.json
+# runtime state
+seen.json
+tracks.json
+node_modules/
+*.zip

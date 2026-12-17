@@ -1,0 +1,39 @@
+# Auction Watcher
+
+Pings a Discord channel when an item you're watching gets listed on the
+Demand.gg Anime Pixel Legends auction house. Needs Node 18+ (and `npm install` for /track).
+
+## Setup
+1. In Discord: Server Settings → Integrations → Webhooks → New Webhook. Pick the channel, then Copy Webhook URL.
+2. Copy `config.example.json` to `config.json` and paste the URL into `webhookUrl`.
+3. Who to ping (optional): turn on Developer Mode (User Settings → Advanced), then right-click
+   yourself → Copy User ID → `pingUserId`. For a role, right-click the role → Copy Role ID → `pingRoleId`.
+4. Put the items you want in `items`.
+
+## Items
+Each entry is a name (part of the name works, case doesn't matter) or an object:
+- `"Mantis Blades Skin"`: any listing of it
+- `{ "name": "Frostfire Bow", "minGrade": "S" }`: grade S or better only
+- `{ "name": "Mythic Token", "maxPrice": 500000 }`: current bid or buy-now at or under 500K gems
+- add `"exact": true` to match the full name only
+
+## Personal tracking with DMs (optional)
+With a Discord bot token, anyone in your server can track items for themselves:
+- `/track item:<name> min_grade:<grade> shiny:<only/no> max_price:<gems>`: DM me when it's listed
+- `/untrack item:<one of yours>`
+- `/mylist`
+
+Replies are only visible to the person using the command, and alerts go to them by DM.
+Each person can track up to `maxTracksPerUser` items (default 10). Lists are saved in `tracks.json`.
+
+Setup: put the token in `botToken`, run `npm install` once, and restart the bot.
+`allowedGuildIds` (server IDs) makes the bot leave any other server it's added to; leave it `[]` to skip that.
+
+## Run
+```
+node bot.js --dry    # show what would ping right now, sends nothing
+node bot.js --test   # send one test message to the webhook
+node bot.js          # start watching
+```
+On start it skips what's already listed and only pings new listings. Set
+`pingExistingOnStart` to `true` to get pinged for those too. Each listing pings once.

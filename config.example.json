@@ -1,0 +1,16 @@
+{
+  "webhookUrl": "PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE",
+  "botToken": "PASTE_YOUR_BOT_TOKEN_HERE",
+  "allowedGuildIds": [],
+  "maxTracksPerUser": 10,
+  "pingUserId": "",
+  "pingRoleId": "",
+  "pingEveryone": false,
+  "intervalSeconds": 30,
+  "pingExistingOnStart": false,
+  "items": [
+    "Mantis Blades Skin",
+    { "name": "Frostfire Bow", "minGrade": "S" },
+    { "name": "Mythic Token", "maxPrice": 500000 }
+  ]
+}
