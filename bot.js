@@ -7,29 +7,57 @@ const path = require("path");
 
 const DIR = __dirname;
 const CONFIG_FILE = path.join(DIR, "config.json");
-const SEEN_FILE = path.join(DIR, "seen.json");
+const ITEMS_FILE = path.join(DIR, "items.json");
+// On a host like Railway, point DATA_DIR at a mounted volume so state survives redeploys.
+const DATA_DIR = process.env.DATA_DIR || DIR;
+const SEEN_FILE = path.join(DATA_DIR, "seen.json");
 const API = "https://api.demand.gg/api/g/apl/auction/feed";
 const SITE = "https://www.demand.gg/apl/auction";
 
+// Settings from environment variables (for hosts like Railway). They override config.json.
+function envConfig() {
+  const e = process.env;
+  const out = {};
+  if (e.WEBHOOK_URL) out.webhookUrl = e.WEBHOOK_URL.trim();
+  if (e.BOT_TOKEN) out.botToken = e.BOT_TOKEN.trim();
+  if (e.ALLOWED_GUILD_IDS) out.allowedGuildIds = e.ALLOWED_GUILD_IDS.split(",").map((x) => x.trim()).filter(Boolean);
+  if (e.PING_USER_ID !== undefined) out.pingUserId = e.PING_USER_ID.trim();
+  if (e.PING_ROLE_ID !== undefined) out.pingRoleId = e.PING_ROLE_ID.trim();
+  if (e.PING_EVERYONE) out.pingEveryone = e.PING_EVERYONE.trim().toLowerCase() === "true";
+  if (e.PING_EXISTING_ON_START) out.pingExistingOnStart = e.PING_EXISTING_ON_START.trim().toLowerCase() === "true";
+  if (e.INTERVAL_SECONDS) out.intervalSeconds = Number(e.INTERVAL_SECONDS);
+  if (e.MAX_TRACKS_PER_USER) out.maxTracksPerUser = Number(e.MAX_TRACKS_PER_USER);
+  if (e.ITEMS) {
+    try {
+      out.items = JSON.parse(e.ITEMS);
+    } catch {
+      console.error("The ITEMS variable isn't valid JSON.");
+      process.exit(1);
+    }
+  }
+  return out;
+}
+
 function loadConfig() {
   const dryRun = process.argv.includes("--dry");
-  if (dryRun && !fs.existsSync(CONFIG_FILE)) {
+  let cfg = {};
+  if (fs.existsSync(CONFIG_FILE)) {
+    cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+  } else if (dryRun) {
     // Let --dry work straight from the example file.
-    const cfg = JSON.parse(fs.readFileSync(path.join(DIR, "config.example.json"), "utf8"));
-    cfg.items = cfg.items.map((it) => (typeof it === "string" ? { name: it } : it));
-    return { ...cfg, dryRun };
+    cfg = JSON.parse(fs.readFileSync(path.join(DIR, "config.example.json"), "utf8"));
   }
-  if (!fs.existsSync(CONFIG_FILE)) {
-    console.error("No config.json. Copy config.example.json to config.json and fill it in.");
-    process.exit(1);
+  cfg = { ...cfg, ...envConfig() };
+  // No items in config.json or ITEMS? Use items.json.
+  if ((!Array.isArray(cfg.items) || cfg.items.length === 0) && fs.existsSync(ITEMS_FILE)) {
+    cfg.items = JSON.parse(fs.readFileSync(ITEMS_FILE, "utf8"));
   }
-  const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
   if (!dryRun && (!cfg.webhookUrl || cfg.webhookUrl.includes("PASTE"))) {
-    console.error("Set webhookUrl in config.json first.");
+    console.error("No webhook URL. Set webhookUrl in config.json or the WEBHOOK_URL variable.");
     process.exit(1);
   }
   if (!Array.isArray(cfg.items) || cfg.items.length === 0) {
-    console.error("Add at least one item to \"items\" in config.json.");
+    console.error("No items to watch. Add them to config.json, items.json or the ITEMS variable.");
     process.exit(1);
   }
   // Items can be plain strings or { name, maxPrice, minGrade, exact }.

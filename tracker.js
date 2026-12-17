@@ -8,7 +8,7 @@ const {
   Client, GatewayIntentBits, Events, MessageFlags, SlashCommandBuilder,
 } = require("discord.js");
 
-const TRACKS_FILE = path.join(__dirname, "tracks.json");
+const TRACKS_FILE = path.join(process.env.DATA_DIR || __dirname, "tracks.json");
 const SEARCH_API = "https://api.demand.gg/api/g/apl/search";
 const EPHEMERAL = { flags: MessageFlags.Ephemeral };
 

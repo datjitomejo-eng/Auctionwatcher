@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Judgment Flail",
+    "slug": "judgment-flail"
+  },
+  {
+    "name": "Devilbreaker",
+    "slug": "devilbreaker"
+  },
+  {
+    "name": "Beast's End Scythe",
+    "slug": "beasts-end-scythe",
+    "search": "End Scythe"
+  },
+  {
+    "name": "Lance of the First",
+    "slug": "lance-of-the-first"
+  },
+  {
+    "name": "Cloud Lotus Throne",
+    "slug": "cloud-lotus-throne"
+  },
+  {
+    "name": "Scythe",
+    "minGrade": "X"
+  },
+  {
+    "name": "Staff",
+    "minGrade": "X"
+  },
+  {
+    "name": "Event Horizon",
+    "slug": "event-horizon"
+  },
+  {
+    "name": "Shiny Ten-Tails",
+    "search": "Ten-Tails",
+    "shiny": true,
+    "minGrade": "B"
+  },
+  {
+    "name": "Crown of the Black Eclipse",
+    "slug": "crown-of-the-black-eclipse"
+  },
+  {
+    "name": "Hellfire Fang",
+    "slug": "hellfire-fang"
+  },
+  {
+    "name": "Thousand-Hand Fan",
+    "slug": "thousand-hand-fan"
+  },
+  {
+    "name": "Undying Rose Bulwark",
+    "slug": "undying-rose-bulwark"
+  },
+  {
+    "name": "Eclipse Scepter",
+    "slug": "eclipse-scepter"
+  },
+  {
+    "name": "Absolute Despair",
+    "slug": "absolute-despair"
+  }
+]

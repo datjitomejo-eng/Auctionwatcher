@@ -37,3 +37,22 @@ node bot.js          # start watching
 ```
 On start it skips what's already listed and only pings new listings. Set
 `pingExistingOnStart` to `true` to get pinged for those too. Each listing pings once.
+
+## Running on a host (Railway etc.)
+
+config.json is not in GitHub because it holds secrets. On a host, set these
+variables instead (they override config.json if both exist):
+
+| Variable | What it is |
+| --- | --- |
+| `WEBHOOK_URL` | Discord webhook for the channel alerts (required) |
+| `BOT_TOKEN` | Bot token, for /track and DMs |
+| `ALLOWED_GUILD_IDS` | Server IDs, comma separated |
+| `PING_USER_ID`, `PING_ROLE_ID` | Who the channel alerts ping |
+| `PING_EVERYONE` | `true` or `false` |
+| `INTERVAL_SECONDS` | Seconds between checks (default 30) |
+| `MAX_TRACKS_PER_USER` | Default 10 |
+| `ITEMS` | Optional JSON list of items; otherwise items.json is used |
+| `DATA_DIR` | Folder for seen.json and tracks.json; point it at a volume (e.g. `/data`) so /track lists survive redeploys |
+
+The channel item list lives in items.json (used when config.json has no items).
